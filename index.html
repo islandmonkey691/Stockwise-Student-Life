@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stockwise | COM-FSM Student Life</title>
+<style>body{font:15px system-ui,sans-serif;margin:0;padding:24px;color:#172033;background:#f4f6fb}.status{max-width:520px;margin:12vh auto;background:white;padding:24px;border-radius:14px;box-shadow:0 8px 32px #17243b18}small{color:#68758a}</style>
+</head>
+<body>
+<div class="status"><h2>Stockwise</h2><p id="status">Loading exported Stockwise application…</p><small>COM-FSM · Student Life</small></div>
+<script>
+(async()=>{
+ const status=document.getElementById("status");
+ try{
+  const parts=Array.from({length:20},(_,i)=>String(i+1).padStart(2,"0"));
+  const chunks=await Promise.all(parts.map(async p=>{
+   const response=await fetch(new URL("payload/part"+p+".txt",location.href));
+   if(!response.ok)throw new Error("Could not load application data ("+p+")");
+   return response.text();
+  }));
+  const binary=atob(chunks.join("").replace(/\s/g,""));
+  const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const html=await new Response(stream).text();
+  document.open();document.write(html);document.close();
+ }catch(error){status.textContent="Unable to load Stockwise: "+error.message;}
+})();
+</script>
+</body>
+</html>
