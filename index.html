@@ -43,6 +43,17 @@
    "$('loginForm').onsubmit=login;$('loginBtn').type='submit';$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user){void start(session.user)}else if(event==='SIGNED_OUT'){user=null;profile=null;startedUserId=null;$('app').classList.add('hidden');$('login').classList.remove('hidden')}});"
   );
   if(!html.includes("persistSession:true")||!html.includes("onAuthStateChange")||!html.includes("function searchPublicItems"))throw new Error("Could not apply the Stockwise public lookup update.");
+
+  html=html.replace(
+   '<div id="publicScan" class="login hidden" style="width:min(620px,calc(100% - 28px));text-align:left"><h1>Stockwise</h1><div class="muted">COM-FSM · Student Life Inventory</div>',
+   '<div id="publicScan" class="login hidden stockwise-public" style="width:min(760px,calc(100% - 28px));text-align:left"><div class="public-brand">COM-FSM Student Life</div><div class="public-kicker">STOCKWISE · PUBLIC ITEM LOOKUP</div>'
+  );
+  html=html.replace('>Borrow item</button>','>Request Item</button>');
+  html=html.replace('>Sign in to continue</button>','>Staff Login</button>');
+  html=html.replaceAll('This item is not eligible to be signed out.','This item is not available for sign-out.');
+  html=html.replaceAll('This item is currently signed out and cannot be requested again.','This item is currently borrowed. Please check back later.');
+  html=html.replace('</head>','<style id="stockwise-public-layout">.stockwise-public{box-sizing:border-box;margin:5vh auto 30px;padding:clamp(20px,4vw,34px)!important;border:1px solid #dce4ef;border-radius:22px!important;background:#fff!important;box-shadow:0 18px 55px #13294b16!important;color:#172033}.public-brand{font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.5px;color:#142b4d}.public-kicker{margin:7px 0 22px;color:#64748b;font-size:12px;font-weight:800;letter-spacing:1.6px}#publicScanContent{background:#f6f8fc;border:1px solid #e4eaf2;border-radius:16px;padding:22px!important;margin-top:4px}#publicScanContent h2{font-size:24px!important;color:#142b4d;margin:0 0 16px!important}#publicRequestBox{border:1px solid #e1e8f0;border-radius:16px;background:#fff}#publicRequestBox h3{color:#142b4d}#publicRequestChoices .primary{min-height:46px;font-size:15px}@media(max-width:520px){.stockwise-public{margin:12px auto;padding:18px!important}#publicScanContent{padding:16px!important}}</style></head>');
+
   document.open();document.write(html);document.close();
  }catch(error){status.textContent="Unable to load Stockwise: "+error.message;}
 })();
