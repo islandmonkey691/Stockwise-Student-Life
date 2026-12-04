@@ -27,11 +27,6 @@
    "db=window.supabase.createClient(SB_URL,SB_KEY);",
    "db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-gpduzasjxtgelqdqulyg-auth-token'}});"
   );
-  // Add a public search entry point without changing the signed-in application.
-  html=html.replace(
-   '<form id="loginForm"><label>Email',
-   '<button type="button" class="secondary" onclick="openPublicLookup()" style="margin-bottom:12px">Public item lookup</button><form id="loginForm"><label>Email'
-  );
   html=html.replace(
    '<div class="muted">COM-FSM · Student Life Inventory</div><div id="publicScanContent"',
    '<div class="muted">COM-FSM · Student Life Inventory</div><section id="publicSearchPanel" class="panel" style="padding:14px;margin:14px 0"><h3>Find an item</h3><form id="publicSearchForm" onsubmit="searchPublicItems(event)" style="display:flex;gap:8px;flex-wrap:wrap"><input id="publicSearchQuery" type="search" minlength="2" required placeholder="Enter item name or item code" style="flex:1;min-width:180px;padding:11px"><button class="primary" type="submit" id="publicSearchBtn">Search</button></form><div id="publicSearchResults" aria-live="polite" class="muted" style="margin-top:10px"></div></section><button id="publicSearchAgain" class="secondary hidden" type="button" onclick="resetPublicLookup()">Search another item</button><div id="publicScanContent"'
