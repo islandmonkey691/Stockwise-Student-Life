@@ -27,15 +27,27 @@
    "db=window.supabase.createClient(SB_URL,SB_KEY);",
    "db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-gpduzasjxtgelqdqulyg-auth-token'}});"
   );
+  // Add a public search entry point without changing the signed-in application.
   html=html.replace(
-   /async function loadPublicScan\(code\)\{[\s\S]*?\n\}\s*function continueFromPublicScan/,
-   `async function loadPublicScan(code){$('publicScanContent').textContent='Public item lookup is temporarily unavailable. Please sign in to continue.';}\nfunction continueFromPublicScan`
+   '<form id="loginForm"><label>Email',
+   '<button type="button" class="secondary" onclick="openPublicLookup()" style="margin-bottom:12px">Public item lookup</button><form id="loginForm"><label>Email'
   );
+  html=html.replace(
+   '<div class="muted">COM-FSM · Student Life Inventory</div><div id="publicScanContent"',
+   '<div class="muted">COM-FSM · Student Life Inventory</div><section id="publicSearchPanel" class="panel" style="padding:14px;margin:14px 0"><h3>Find an item</h3><form id="publicSearchForm" onsubmit="searchPublicItems(event)" style="display:flex;gap:8px;flex-wrap:wrap"><input id="publicSearchQuery" type="search" minlength="2" required placeholder="Enter item name or item code" style="flex:1;min-width:180px;padding:11px"><button class="primary" type="submit" id="publicSearchBtn">Search</button></form><div id="publicSearchResults" aria-live="polite" class="muted" style="margin-top:10px"></div></section><button id="publicSearchAgain" class="secondary hidden" type="button" onclick="resetPublicLookup()">Search another item</button><div id="publicScanContent"'
+  );
+  html=html.split('This item is not eligible to be signed out.').join('This item is not available for sign-out.');
+  html=html.split('This item is currently signed out and cannot be requested again.').join('This item is currently borrowed. Please check back later.');
+  const searchFunctions = "function openPublicLookup(){ $('login').classList.add('hidden');$('app').classList.add('hidden');$('publicScan').classList.remove('hidden');$('publicSearchPanel').classList.remove('hidden');$('publicSearchAgain').classList.add('hidden');$('publicScanContent').textContent='Search for an item by name or item code, or scan its QR code.';$('publicRequestBox').classList.add('hidden');$('publicSearchQuery').focus();}\n"+
+   "function resetPublicLookup(){ $('publicSearchPanel').classList.remove('hidden');$('publicSearchAgain').classList.add('hidden');$('publicSearchResults').textContent='';$('publicSearchQuery').value='';$('publicScanContent').textContent='Select an item from the search results.';$('publicRequestBox').classList.add('hidden');}\n"+
+   "async function searchPublicItems(event){event.preventDefault();const q=$('publicSearchQuery').value.trim(),btn=$('publicSearchBtn'),out=$('publicSearchResults');if(q.length<2){out.textContent='Enter at least two characters.';return}btn.disabled=true;out.textContent='Searching…';try{const {data,error}=await db.rpc('stockwise_public_item_search',{p_query:q});if(error)throw error;const rows=Array.isArray(data)?data:(data?[data]:[]);if(!rows.length){out.textContent='No matching items found. Try another name or item code.';return}out.innerHTML=rows.slice(0,20).map(x=>'<button type=\"button\" class=\"secondary public-result\" data-code=\"'+esc(x.item_code||'')+'\" style=\"display:flex;width:100%;justify-content:space-between;gap:12px;margin:6px 0;text-align:left\"><span>'+esc(x.name||'Unnamed item')+'</span><strong>'+esc(x.item_code||'')+'</strong></button>').join('');out.querySelectorAll('.public-result').forEach(b=>b.addEventListener('click',()=>loadPublicScan(b.dataset.code)));}catch(e){out.textContent='Name search needs the secure public-search database function. QR-code lookup remains available.';}finally{btn.disabled=false}}\n";
+  html=html.replace('async function loadPublicScan(code){',searchFunctions+'async function loadPublicScan(code){');
+  html=html.replace('publicScannedItem=data;const rows=',"publicScannedItem=data;$('publicSearchPanel').classList.add('hidden');$('publicSearchAgain').classList.remove('hidden');const rows=");
   html=html.replace(
    "$('loginForm').onsubmit=login;$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};",
    "$('loginForm').onsubmit=login;$('loginBtn').type='submit';$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user){void start(session.user)}else if(event==='SIGNED_OUT'){user=null;profile=null;startedUserId=null;$('app').classList.add('hidden');$('login').classList.remove('hidden')}});"
   );
-  if(!html.includes("persistSession:true")||!html.includes("onAuthStateChange")||html.includes("async function loadPublicScan(code){\n  $('login')"))throw new Error("Could not apply the Stockwise authentication repair.");
+  if(!html.includes("persistSession:true")||!html.includes("onAuthStateChange")||!html.includes("function searchPublicItems"))throw new Error("Could not apply the Stockwise public lookup update.");
   document.open();document.write(html);document.close();
  }catch(error){status.textContent="Unable to load Stockwise: "+error.message;}
 })();
