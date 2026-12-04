@@ -22,7 +22,6 @@
   const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   let html=await new Response(stream).text();
-  // Normalize over-escaped quotes in inline onclick attributes before parsing.
   html=html.replace(/\\\\'/g, "\\'");
   html=html.replace(
    "db=window.supabase.createClient(SB_URL,SB_KEY);",
@@ -36,7 +35,7 @@
    "$('loginForm').onsubmit=login;$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};",
    "$('loginForm').onsubmit=login;$('loginBtn').type='submit';$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user){void start(session.user)}else if(event==='SIGNED_OUT'){user=null;profile=null;startedUserId=null;$('app').classList.add('hidden');$('login').classList.remove('hidden')}});"
   );
-  if(!html.includes("persistSession:true")||!html.includes("onAuthStateChange")||html.includes("async function loadPublicScan(code){\n  $('login')"))throw new Error("Could not apply the Stockwise authentication repair.");
+  if(!html.includes("persistSession:true")||!html.includes("onAuthStateChange"))throw new Error("Could not apply the Stockwise authentication repair.");
   document.open();document.write(html);document.close();
  }catch(error){status.textContent="Unable to load Stockwise: "+error.message;}
 })();
