@@ -21,7 +21,20 @@
   const binary=atob(chunks.join("").replace(/\s/g,""));
   const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-  const html=await new Response(stream).text();
+  let html=await new Response(stream).text();
+  html=html.replace(
+   '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.86.0"></script>',
+   '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.86.0" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2.86.0/dist/umd/supabase.js\'"></script>'
+  );
+  html=html.replace(
+   "db=window.supabase.createClient(SB_URL,SB_KEY);",
+   "db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-gpduzasjxtgelqdqulyg-auth-token'}});"
+  );
+  html=html.replace(
+   "$('loginForm').onsubmit=login;$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};",
+   "$('loginForm').onsubmit=login;$('loginBtn').type='submit';$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user){void start(session.user)}else if(event==='SIGNED_OUT'){user=null;profile=null;startedUserId=null;$('app').classList.add('hidden');$('login').classList.remove('hidden')}});"
+  );
+  if(!html.includes("persistSession:true")||!html.includes("onAuthStateChange"))throw new Error("Authentication patch could not be applied to the application export.");
   document.open();document.write(html);document.close();
  }catch(error){status.textContent="Unable to load Stockwise: "+error.message;}
 })();
