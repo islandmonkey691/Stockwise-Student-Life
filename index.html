@@ -7,7 +7,7 @@
 <style>body{font:15px system-ui,sans-serif;margin:0;padding:24px;color:#172033;background:#f4f6fb}.status{max-width:520px;margin:12vh auto;background:white;padding:24px;border-radius:14px;box-shadow:0 8px 32px #17243b18}small{color:#68758a}</style>
 </head>
 <body>
-<div class="status"><h2>Stockwise</h2><p id="status">Loading exported Stockwise application…</p><small>COM-FSM · Student Life</small></div>
+<div class="status"><h2>Stockwise</h2><p id="status">Loading Stockwise…</p><small>COM-FSM · Student Life</small></div>
 <script>
 (async()=>{
  const status=document.getElementById("status");
@@ -23,10 +23,6 @@
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   let html=await new Response(stream).text();
   html=html.replace(
-   '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.86.0"></script>',
-   '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.86.0" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2.86.0/dist/umd/supabase.js\'"></script>'
-  );
-  html=html.replace(
    "db=window.supabase.createClient(SB_URL,SB_KEY);",
    "db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-gpduzasjxtgelqdqulyg-auth-token'}});"
   );
@@ -34,7 +30,7 @@
    "$('loginForm').onsubmit=login;$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};",
    "$('loginForm').onsubmit=login;$('loginBtn').type='submit';$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user){void start(session.user)}else if(event==='SIGNED_OUT'){user=null;profile=null;startedUserId=null;$('app').classList.add('hidden');$('login').classList.remove('hidden')}});"
   );
-  if(!html.includes("persistSession:true")||!html.includes("onAuthStateChange"))throw new Error("Authentication patch could not be applied to the application export.");
+  if(!html.includes("persistSession:true")||!html.includes("onAuthStateChange"))throw new Error("Could not apply the Stockwise authentication update.");
   document.open();document.write(html);document.close();
  }catch(error){status.textContent="Unable to load Stockwise: "+error.message;}
 })();
