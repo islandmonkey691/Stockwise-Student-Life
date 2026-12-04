@@ -22,13 +22,15 @@
   const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
   let html=await new Response(stream).text();
+  // Normalize over-escaped quotes in inline onclick attributes before parsing.
+  html=html.replace(/\\\\'/g, "\\'");
   html=html.replace(
    "db=window.supabase.createClient(SB_URL,SB_KEY);",
    "db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'sb-gpduzasjxtgelqdqulyg-auth-token'}});"
   );
   html=html.replace(
-   /async function loadPublicScan\(code\)\{[\s\S]*?\n\}function continueFromPublicScan/,
-   `async function loadPublicScan(code){$('publicScanContent').textContent='Public item lookup is temporarily unavailable. Please sign in to continue.';}function continueFromPublicScan`
+   /async function loadPublicScan\(code\)\{[\s\S]*?\n\}\nfunction continueFromPublicScan/,
+   `async function loadPublicScan(code){$('publicScanContent').textContent='Public item lookup is temporarily unavailable. Please sign in to continue.';}\nfunction continueFromPublicScan`
   );
   html=html.replace(
    "$('loginForm').onsubmit=login;$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};",
