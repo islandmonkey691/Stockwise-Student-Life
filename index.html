@@ -48,6 +48,8 @@
    '<div id="publicScan" class="login hidden" style="width:min(620px,calc(100% - 28px));text-align:left"><h1>Stockwise</h1><div class="muted">COM-FSM · Student Life Inventory</div>',
    '<div id="publicScan" class="login hidden stockwise-public" style="width:min(760px,calc(100% - 28px));text-align:left"><div class="public-brand">COM-FSM Student Life</div><div class="public-kicker">STOCKWISE · PUBLIC ITEM LOOKUP</div>'
   );
+  html=html.replace(/<section id="publicSearchPanel"[\\s\\S]*?<\\/section>/,'');
+  html=html.replace(/<button id="publicSearchAgain"[^>]*>[\\s\\S]*?<\\/button>/,'');
   html=html.replace('>Borrow item</button>','>Request Item</button>');
   html=html.replace('>Sign in to continue</button>','>Staff Login</button>');
   html=html.replaceAll('This item is not eligible to be signed out.','This item is not available for sign-out.');
